@@ -5,7 +5,7 @@ A Flask application that classifies uploaded goat and sheep images and returns a
 ## Request flow
 
 1. The browser selects an image and sends it as multipart form data to POST /predict.
-2. Flask accepts only JPEG or PNG images up to 10 MB, verifies that Pillow can decode the image, converts it to RGB, and runs the local PyTorch model.
+2. Flask accepts only JPEG or PNG images up to 10 MB and 20 megapixels, verifies that Pillow can decode the image, converts it to RGB, and runs the local PyTorch model.
 3. The response contains the predicted label, confidence, fixed display accuracy, and a base64-encoded heatmap. The browser renders those values locally.
 
 The frontend is served by the same Flask application, so the browser calls the relative /predict endpoint on the same origin.
