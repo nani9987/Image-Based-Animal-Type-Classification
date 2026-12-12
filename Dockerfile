@@ -2,12 +2,10 @@ FROM python:3.10
 
 WORKDIR /app
 
-COPY backend /app/backend
-COPY frontend /app/frontend
-
-WORKDIR /app/backend
-
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
 
 EXPOSE 7860
 
