@@ -76,6 +76,12 @@ border-radius:10px;
 
 }
 
+#preview[hidden]{
+
+display:none;
+
+}
+
 /* Grad-CAM heatmap */
 
 #heatmap{
@@ -101,6 +107,20 @@ margin-right:auto;
 #spinner{
 
 display:none;
+margin-top:15px;
+font-weight:bold;
+
+}
+
+#resultCard{
+
+display:none;
+
+}
+
+#error{
+
+color:#b42318;
 margin-top:15px;
 font-weight:bold;
 

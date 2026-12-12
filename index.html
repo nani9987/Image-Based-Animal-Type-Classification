@@ -21,11 +21,11 @@
 Upload or Drag Image
 </div>
 
-<input type="file" id="fileInput" hidden>
+<input type="file" id="fileInput" accept="image/jpeg,image/png" hidden>
 
-<img id="preview">
+<img id="preview" alt="Selected image preview" hidden>
 
-<button onclick="predict()">Predict</button>
+<button id="predictButton" type="button">Predict</button>
 
 <div id="spinner">
 Analyzing Image...
@@ -43,13 +43,13 @@ Analyzing Image...
 
 <p id="confidenceText"></p>
 
-<p id="accuracy"></p>
-
 <h3>AI Heatmap</h3>
 
 <img id="heatmap">
 
 </div>
+
+<p id="error" role="alert" hidden></p>
 
 </div>
 
