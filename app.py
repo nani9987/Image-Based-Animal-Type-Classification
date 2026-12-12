@@ -16,6 +16,7 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 FRONTEND_DIR = Path(__file__).resolve().parent
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG"}
+MAX_IMAGE_PIXELS = 20_000_000
 
 # Load trained model
 model = torch.load("goat_sheep_model.pth", map_location="cpu", weights_only=False)
@@ -51,6 +52,8 @@ def predict():
 
     try:
         with Image.open(file.stream) as uploaded_image:
+            if uploaded_image.width * uploaded_image.height > MAX_IMAGE_PIXELS:
+                return jsonify({"error": "Image dimensions are too large"}), 400
             uploaded_image.verify()
 
         file.stream.seek(0)
