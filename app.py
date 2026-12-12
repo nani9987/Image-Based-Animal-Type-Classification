@@ -1,18 +1,21 @@
 from flask import Flask, request, jsonify, send_from_directory
-from flask_cors import CORS
+from werkzeug.exceptions import RequestEntityTooLarge
 import torch
 import torchvision.transforms as transforms
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
+from pathlib import Path
 import torch.nn.functional as F
 import numpy as np
 import cv2
 import base64
 import os
 
-from utils.gradcam import generate_gradcam
+from gradcam import generate_gradcam
 
 app = Flask(__name__)
-CORS(app)
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+FRONTEND_DIR = Path(__file__).resolve().parent
+ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG"}
 
 # Load trained model
 model = torch.load("goat_sheep_model.pth", map_location="cpu", weights_only=False)
@@ -27,21 +30,36 @@ classes = ["Goat", "Sheep"]
 
 @app.route("/")
 def index():
-    return send_from_directory("../frontend", "index.html")
+    return send_from_directory(FRONTEND_DIR, "index.html")
 
 @app.route("/<path:path>")
 def static_files(path):
-    return send_from_directory("../frontend", path)
+    return send_from_directory(FRONTEND_DIR, path)
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_oversized_upload(error):
+    return jsonify({"error": "Image must be 10 MB or smaller"}), 413
 
 @app.route('/predict', methods=['POST'])
 def predict():
-
     if 'image' not in request.files:
-        return jsonify({"error":"No image uploaded"})
+        return jsonify({"error": "No image uploaded"}), 400
 
     file = request.files['image']
+    if not file.filename:
+        return jsonify({"error": "No image selected"}), 400
 
-    image = Image.open(file.stream).convert("RGB")
+    try:
+        with Image.open(file.stream) as uploaded_image:
+            uploaded_image.verify()
+
+        file.stream.seek(0)
+        with Image.open(file.stream) as uploaded_image:
+            if uploaded_image.format not in ALLOWED_IMAGE_FORMATS:
+                return jsonify({"error": "Only JPEG and PNG images are supported"}), 400
+            image = uploaded_image.convert("RGB")
+    except (Image.DecompressionBombError, UnidentifiedImageError, OSError, SyntaxError):
+        return jsonify({"error": "Invalid image file"}), 400
 
     img_resized = image.resize((224,224))
 
